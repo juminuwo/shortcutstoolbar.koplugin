@@ -550,33 +550,14 @@ createHomeContent = function(menu, config, reset_fn)
     if should_show_book == nil then should_show_book = true end
     if is_hidden then should_show_book = false end
 
-    local top_left, top_right
+    local top_right
     if config.show_time_and_battery then
         local padding_h = Screen:scaleBySize(config.spacing)
-        top_left = HorizontalGroup:new{
-            align = "center",
-            -- Place WiFi button exactly where you asked
-            IconButton:new{
-                icon       = NetworkMgr:isWifiOn() and "wifi" or "wifi.open.0",
-                width      = Screen:scaleBySize(18),
-                height     = Screen:scaleBySize(18),
-                padding    = 0,
-                bordersize = 0,
-                callback   = function(btn)
-                    UIManager:broadcastEvent(Event:new("ToggleWifi"))
-                    btn:setIcon(btn.icon == "wifi" and "wifi.open.0" or "wifi")
-                    UIManager:setDirty(btn, "ui")
-                end,
-            },
-            HorizontalSpan:new{ width = Screen:scaleBySize(8) },
-            createBatteryButton(0), -- remove horizontal padding since we space manually
-            HorizontalSpan:new{ width = Size.padding.fullscreen },
-        }
-        -- We place the time on the left just to match original format structure (or move to top_right if desired)
         top_right = HorizontalGroup:new{
             align = "center",
-            HorizontalSpan:new{ width = Size.padding.fullscreen },
             createTimeButton(padding_h),
+            createBatteryButton(padding_h),
+            HorizontalSpan:new{ width = Size.padding.fullscreen },
         }
     end
 
@@ -652,27 +633,12 @@ createHomeContent = function(menu, config, reset_fn)
             })
         end
 
-        if top_left then
-            local tl_h = top_left:getSize().h
-            -- Actually place top_left to the RIGHT
+        if top_right then
+            local tr_h = top_right:getSize().h
             table.insert(top_row, RightContainer:new{
                 dimen = Geom:new{ w = total_w, h = top_h },
                 VerticalGroup:new{
                     align = "right",
-                    VerticalSpan:new{ width = top_margin },
-                    top_left,
-                    VerticalSpan:new{ width = math.max(0, top_h - tl_h - top_margin) },
-                },
-            })
-        end
-
-        if top_right then
-            local tr_h = top_right:getSize().h
-            -- Actually place top_right to the LEFT (it has the time)
-            table.insert(top_row, LeftContainer:new{
-                dimen = Geom:new{ w = total_w, h = top_h },
-                VerticalGroup:new{
-                    align = "left",
                     VerticalSpan:new{ width = top_margin },
                     top_right,
                     VerticalSpan:new{ width = math.max(0, top_h - tr_h - top_margin) },
