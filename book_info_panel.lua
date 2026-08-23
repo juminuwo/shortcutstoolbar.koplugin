@@ -1,18 +1,14 @@
 --[[
 Book Info Panel
 ===============
-Renders a tappable panel with book cover, title, author and reading progress.
-Tapping the panel fires a ShowBookStatus event.
+Renders a read-only panel with book cover, title, author and reading progress.
 --]]
 
 local Blitbuffer    = require("ffi/blitbuffer")
 local Device        = require("device")
-local Event         = require("ui/event")
 local Font          = require("ui/font")
 local Geom          = require("ui/geometry")
-local GestureRange  = require("ui/gesturerange")
 local Size          = require("ui/size")
-local UIManager     = require("ui/uimanager")
 local T             = require("ffi/util").template
 local _             = require("gettext")
 local Screen        = Device.screen
@@ -21,7 +17,6 @@ local FrameContainer  = require("ui/widget/container/framecontainer")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan  = require("ui/widget/horizontalspan")
 local ImageWidget     = require("ui/widget/imagewidget")
-local InputContainer  = require("ui/widget/container/inputcontainer")
 local RenderImage     = require("ui/renderimage")
 local TextBoxWidget   = require("ui/widget/textboxwidget")
 local TextWidget      = require("ui/widget/textwidget")
@@ -154,10 +149,8 @@ local function buildMetaGroup(props, ui, text_w)
     }
 end
 
---- Create the reader book-info panel (unchanged reader behaviour).
--- on_status_closed, if given, is called once the native book-status screen
--- (opened by tapping this panel) is dismissed.
-local function createBookInfoPanel(avail_w, on_status_closed)
+--- Create the reader book-info panel as a display-only widget.
+local function createBookInfoPanel(avail_w)
     local ReaderUI = require("apps/reader/readerui")
     local ui = ReaderUI.instance
     if not (ui and ui.document and ui.doc_props) then return nil end
@@ -188,96 +181,7 @@ local function createBookInfoPanel(avail_w, on_status_closed)
         VerticalSpan:new{ width = V_PAD_BOT },
     }
 
-    local tappable
-    tappable = InputContainer:new{
-        ges_events = {
-            Tap = { GestureRange:new{
-                ges   = "tap",
-                range = function() return tappable.dimen end,
-            }},
-        },
-        padded,
-    }
-    function tappable:onTap()
-        local before_stack = UIManager._window_stack
-        local before_top   = before_stack and before_stack[#before_stack]
-        local before_widget = before_top and before_top.widget
-
-        UIManager:broadcastEvent(Event:new("ShowBookStatus"))
-
-        -- DIAGNOSTIC BUILD — three blind attempts at this (repaint-only,
-        -- rebuild-only, rebuild+flashui) made no visible difference, which
-        -- means the fix logic itself may never be running at all (e.g. the
-        -- status screen might be shown on a delayed tick, so grabbing
-        -- "whatever's on top of the stack" immediately after broadcasting
-        -- the event captures our OWN menu instead of the status screen —
-        -- which would never leave the stack, so the close-poll below would
-        -- silently wait forever and never rebuild anything).
-        --
-        -- This version shows on-screen messages at each stage so we can
-        -- see exactly where things stop working, instead of guessing again.
-        if on_status_closed then
-            pcall(function()
-                local InfoMessage = require("ui/widget/infomessage")
-                local retries = 0
-
-                local function findShownAndPoll()
-                    retries = retries + 1
-                    local stack = UIManager._window_stack
-                    local shown = stack and stack[#stack] and stack[#stack].widget
-
-                    if not shown or shown == before_widget then
-                        if retries > 25 then -- ~5s of retrying, then give up
-                            UIManager:show(InfoMessage:new{
-                                text = _("KOReadBar debug: never saw the status screen appear"),
-                                timeout = 3,
-                            })
-                            return
-                        end
-                        UIManager:scheduleIn(0.2, findShownAndPoll)
-                        return
-                    end
-
-                    UIManager:show(InfoMessage:new{
-                        text = _("KOReadBar debug: tracking status screen"),
-                        timeout = 1,
-                    })
-
-                    local function poll()
-                        local st = UIManager._window_stack
-                        local still_open = false
-                        if st then
-                            for _, win in ipairs(st) do
-                                if win.widget == shown then
-                                    still_open = true
-                                    break
-                                end
-                            end
-                        end
-                        if still_open then
-                            UIManager:scheduleIn(0.3, poll)
-                        else
-                            UIManager:show(InfoMessage:new{
-                                text = _("KOReadBar debug: closed, rebuilding now"),
-                                timeout = 1,
-                            })
-                            local ok = pcall(on_status_closed)
-                            UIManager:show(InfoMessage:new{
-                                text = ok and _("KOReadBar debug: rebuild done")
-                                          or _("KOReadBar debug: rebuild FAILED"),
-                                timeout = 2,
-                            })
-                        end
-                    end
-                    poll()
-                end
-
-                UIManager:scheduleIn(0.15, findShownAndPoll)
-            end)
-        end
-        return true
-    end
-    return tappable
+    return padded
 end
 
 return createBookInfoPanel

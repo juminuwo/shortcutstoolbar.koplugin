@@ -563,22 +563,7 @@ createHomeContent = function(menu, config, reset_fn)
 
     local book_panel
     if should_show_book then
-        -- Passed down so the panel can ask us to rebuild the whole home
-        -- content (a real rebuild, including a fresh cover fetch) once the
-        -- native book-status screen it opens is closed — see the comment
-        -- in book_info_panel.lua for why a plain repaint isn't enough.
-        local function onStatusClosed()
-            if reset_fn and not menu.destroyed then
-                pcall(reset_fn, menu, config)
-            end
-            -- Belt-and-braces: also force one guaranteed full-colour flash
-            -- refresh (the same refresh type the original plugin uses
-            -- elsewhere to force a clean repaint — see custom_shortcut_
-            -- picker.lua upstream), in case a plain "ui"-mode repaint isn't
-            -- enough to show freshly-fetched colour data on this panel.
-            pcall(function() UIManager:setDirty("all", "flashui") end)
-        end
-        local ok, panel = pcall(createBookInfoPanel, math.floor(total_w * 0.88), onStatusClosed)
+        local ok, panel = pcall(createBookInfoPanel, math.floor(total_w * 0.88))
         if ok then 
             book_panel = panel 
             
