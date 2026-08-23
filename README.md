@@ -2,6 +2,25 @@
 
 KO ReadBar adds a configurable shortcut bar to KOReader — quick-access icons in the reader (and optionally the file browser/library), a customizable "more" menu, and a one-tap way back to the library from reader mode.
 
+## Why this fork exists
+
+This repository was recovered from a privately modified PocketBook installation
+of [xusoo/shortcutstoolbar.koplugin](https://github.com/xusoo/shortcutstoolbar.koplugin).
+The recovered UI is preserved, with two device-tested corrections:
+
+- **Time and battery display:** the private build had replaced the time with a
+  hard-coded Wi-Fi button. Its callback expected a button argument that KOReader
+  does not provide, causing a nil access followed by a crash when tapped. This
+  fork restores the intended right-aligned time and battery display; Wi-Fi
+  remains available as a separately configurable shortcut.
+- **Read-only book information:** the cover/title/author/progress panel used to
+  open Book Status and run a diagnostic window-stack poll. That poll produced
+  visible debug warnings on the PocketBook. The panel is now display-only, as
+  this fork does not use it as a route to Book Status.
+
+The current history starts with the recovered private snapshot, followed by
+separate commits for these corrections.
+
 ## What the plugin does
 
 - Adds a shortcut icon bar to the reader footer.
