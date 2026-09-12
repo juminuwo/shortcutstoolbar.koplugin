@@ -21,6 +21,33 @@ function M.isReaderView(view)
     return view == "reader"
 end
 
+-- The pull-down menu shares the reader's settings and custom shortcut pool.
+-- Derive display-only differences without changing either saved profile.
+function M.forBrowserMenu(reader_config)
+    local config = {}
+    for key, value in pairs(reader_config) do config[key] = value end
+    config.browsing = true
+    config.show_book_info = false
+    config.show_back_button = false
+    config.placement = "menu"
+    local reader_only = {}
+    for _, item in ipairs(SHORTCUT_ITEMS) do
+        if item.reader_only then reader_only[item.key] = true end
+    end
+    local Manager = getManager()
+    for _, shortcut in ipairs(Manager.loadAll("reader")) do
+        if Manager.isReaderOnly(shortcut, "reader") then
+            reader_only[shortcut.key] = true
+        end
+    end
+    local items = {}
+    for key in (config.items or ""):gmatch("([^,]+)") do
+        if not reader_only[key] then items[#items + 1] = key end
+    end
+    config.items = table.concat(items, ",")
+    return config
+end
+
 function M.isFileBrowserView(view)
     return view == "fb"
 end

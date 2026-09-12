@@ -24,7 +24,7 @@ separate commits for these corrections.
 ## What the plugin does
 
 - Adds a shortcut icon bar to the reader footer.
-- Optionally adds a shortcut icon bar to the file browser/library (off by default, so nothing shows outside reader mode unless you turn it on).
+- Shows the same pull-down panel in the file browser and Bookshelf, using the reader's settings, shortcut order, custom shortcuts, time/battery and more menu. Book information, back-to-library and book-only built-in actions are hidden while browsing; their saved settings remain unchanged.
 - Shows book title/author/progress and (optionally) the cover above the icon bar in the reader.
 - Adds a back-to-library icon so you can leave reader mode with one tap.
 - Adds a "…" button that opens a small popover ("more menu") with additional actions — bookmarks, table of contents, go to page, dark mode, and more.
@@ -39,7 +39,7 @@ Everything lives under KOReader's settings menu (cog icon) → **KO ReadBar**:
 - **Configure shortcuts** — enable/disable/reorder icons for the reader bar and the file-browser bar separately. Any bundled item, system (dispatcher) action, or custom shortcut can be added.
 - **Configure more menu** — enable/disable/reorder the items shown in the "…" popover. Custom items can be edited or deleted directly from this dialog.
 - **Custom shortcuts** — create your own shortcut, backed by a system action, a recorded menu path, or a patch callback (see Patch API below). Each has its own name and icon.
-- **Enable toolbar in library / file browser** — off by default; turn on if you also want the shortcut bar outside of reader mode.
+- The file-browser and Bookshelf pull-down menus follow the main enable/disable setting automatically. The legacy persistent file-browser bar remains separate.
 - Reset settings — restores everything to defaults.
 
 ## Custom shortcuts

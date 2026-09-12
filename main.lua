@@ -87,7 +87,9 @@ end
 
 local function menuConfig(menu)
     if isReaderMenu(menu)      then return reader_config end
-    if isFileBrowserMenu(menu) then return fb_config     end
+    if isFileBrowserMenu(menu) then
+        return ToolbarSettings.forBrowserMenu(reader_config)
+    end
     return nil
 end
 
@@ -367,15 +369,18 @@ end
 -- screen: show the real menu, switch to the settings tab, and drill down
 -- into the "KO ReadBar" entry — landing exactly where the cog-menu path
 -- would, with full nested-submenu support.
-local function openSettingsMenu()
+local function openSettingsMenu(browsing)
     local ok = pcall(function()
         local ReaderUI = require("apps/reader/readerui")
-        if not (ReaderUI.instance and not ReaderUI.instance.tearing_down and ReaderUI.instance.menu) then
-            error("no active reader")
+        local FileManager = require("apps/filemanager/filemanager")
+        local ui
+        if browsing then ui = FileManager.instance else ui = ReaderUI.instance end
+        if not (ui and not ui.tearing_down and ui.menu) then
+            error("no active menu host")
         end
 
-        ReaderUI.instance.menu:onShowMenu()
-        local menu_container = ReaderUI.instance.menu.menu_container
+        ui.menu:onShowMenu()
+        local menu_container = ui.menu.menu_container
         local real_menu = menu_container and menu_container[1]
         if not (real_menu and real_menu.updateItems) then
             error("could not open the reader menu")

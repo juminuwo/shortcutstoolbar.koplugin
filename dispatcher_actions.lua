@@ -23,6 +23,12 @@ local function getDispatcherState()
     return Dispatcher, settings_list, dispatcher_menu_order
 end
 
+function M.isReaderOnly(action_id)
+    local settings_list = select(2, getDispatcherState())
+    local action = settings_list and settings_list[action_id]
+    return action ~= nil and not not (action.reader or action.rolling or action.paging)
+end
+
 function M.list()
     local settings_list, dispatcher_menu_order = select(2, getDispatcherState())
     if type(settings_list) ~= "table" then return {} end

@@ -420,6 +420,11 @@ function M.getActionSource(shortcut, view)
     return nil
 end
 
+function M.isReaderOnly(shortcut, view)
+    return M.getActionSource(shortcut, view) == "system"
+        and DispatcherActions.isReaderOnly(shortcut.dispatcher_action)
+end
+
 function M.getActionLabel(shortcut, view)
     local source = M.getActionSource(shortcut, view)
     if source == "callback" then

@@ -343,7 +343,7 @@ end
 -- @param panel_h    Height (px) of the KO ReadBar panel above, so the popup
 --                    can anchor itself just below it. Falls back to a
 --                    reasonable default if not supplied.
-function M.show(menu, panel_h)
+function M.show(menu, panel_h, browsing)
     panel_h = panel_h or Screen:scaleBySize(110)
 
     local popup
@@ -365,22 +365,25 @@ function M.show(menu, panel_h)
         shaded      = true,
         action      = function()
             if _G.__koreadbar_open_settings then
-                _G.__koreadbar_open_settings()
+                _G.__koreadbar_open_settings(browsing)
             end
         end,
     }
 
     local cfg = ToolbarSettings.readConfig("more", ToolbarSettings.moreMenuOptions())
+    local book_actions = { bookmarks = true, toc = true, goto_page = true, hardcover = true }
     for key in (cfg.items or ""):gmatch("([^,]+)") do
         local builtin = BUILTINS[key]
-        if builtin then
+        if browsing and book_actions[key] then
+            -- A reader may still be parked behind Bookshelf; don't act on it.
+        elseif builtin then
             local built = builtin()
             if built then
                 rows[#rows + 1] = { label = built.label, action = built.action }
             end
         else
             local shortcut = Manager.find(key, "reader")
-            if shortcut then
+            if shortcut and not (browsing and Manager.isReaderOnly(shortcut, "reader")) then
                 local label = (shortcut.name and shortcut.name ~= "") and shortcut.name or _("Custom shortcut")
                 rows[#rows + 1] = { label = label, action = function()
                     Manager.execute(shortcut, menu)

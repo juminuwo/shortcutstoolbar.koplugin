@@ -436,7 +436,7 @@ local function createShortcutsBar(menu, config, reset_fn, reserved_left)
                     -- corners, etc.) — just tell it how tall the panel
                     -- above it is so it can sit right under it.
                     local panel_h = toolbar_widget and toolbar_widget:getSize().h or Screen:scaleBySize(110)
-                    MoreMenu.show(menu, panel_h)
+                    MoreMenu.show(menu, panel_h, config.browsing)
                 end,
             }
             local more_img = IconWidget:new{ file = PLUGIN_DIR .. "/icons/ellipsis.svg", width = icon_size, height = icon_size, alpha = true }
